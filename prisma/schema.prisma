@@ -56,6 +56,36 @@ model Media {
   id        String    @id @default(uuid())
   url       String
   type      MediaType
-  productId String
-  product   Product   @relation(fields: [productId], references: [id])
+  productId String?
+  product   Product?  @relation(fields: [productId], references: [id])
+  serviceId String?
+  service   Service?  @relation(fields: [serviceId], references: [id])
+  variantId String?
+  variant   Variant?  @relation(fields: [variantId], references: [id])
+}
+
+enum OrderDeliveryStatus {
+  PENDING
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+model Order {
+  id              Int                 @id @default(autoincrement())
+  date            DateTime            @default(now())
+  deliveredStatus OrderDeliveryStatus @default(PENDING)
+  placedByUserId  String
+  placedBy        User                @relation(fields: [placedByUserId], references: [id])
+  payment         Payment?
+  totalAmount     Decimal //Derived Attribute
+
+  orderItems OrderItem[]
+  notes      String?
+
+  orderTotalAdjustments OrderTotalAdjustment[]
+}
+
+productId String
+product   Product   @relation(fields: [productId], references: [id])
 }
