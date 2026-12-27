@@ -154,3 +154,26 @@ enum ServiceStatus {
   INACTIVE
   DISCONTINUED
 }
+
+model Service {
+  id                        String            @id @default(uuid())
+  name                      String
+  description               String
+  price                     Decimal
+  estimatedTimeInMinutes    Int
+  categories                ServiceCategory[]
+  status                    ServiceStatus     @default(ACTIVE)
+  variants                  Variant[]
+  priorConsultationRequired Boolean           @default(false)
+  media                     Media[]
+}
+
+model Variant {
+  id                        String  @id @default(uuid())
+  name                      String
+  priorConsultationRequired Boolean @default(false)
+  media                     Media[]
+  price                     Decimal
+  serviceId                 String
+  service                   Service @relation(fields: [serviceId], references: [id])
+}
