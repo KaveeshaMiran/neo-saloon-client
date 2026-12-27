@@ -87,5 +87,70 @@ model Order {
 }
 
 productId String
-product   Product   @relation(fields: [productId], references: [id])
+name String
+price Decimal
+compareAt Decimal?
+quantity Int
+
+order Order @relation(fields: [orderId], references: [id])
+product Product @relation(fields: [productId], references: [id])
+}
+
+model OrderTotalAdjustment {
+  id          String  @id @default(uuid())
+  orderId     Int
+  description String
+  amount      Decimal
+
+  order Order @relation(fields: [orderId], references: [id])
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum PaymentMethod {
+  CARD
+  BANK_TRANSFER
+  CASH_ON_DELIVERY
+  CASH
+}
+
+model Payment {
+  id        String  @id @default(uuid())
+  number    Int     @unique @default(autoincrement())
+  amount    Decimal
+  orderId   Int?    @unique
+  reference String? @unique
+
+  status           PaymentStatus @default(PENDING)
+  paidByUserId     String?
+  reviewedByUserId String?
+
+  method     PaymentMethod @default(CARD)
+  fee        Decimal       @default(0.00)
+  createdAt  DateTime      @default(now())
+  receivedAt DateTime?
+
+  order      Order? @relation(fields: [orderId], references: [id])
+  paidBy     User?  @relation("PaymentPaidBy", fields: [paidByUserId], references: [id])
+  reviewedBy User?  @relation("PaymentReviewedBy", fields: [reviewedByUserId], references: [id])
+}
+
+enum ServiceCategory {
+  HAIR
+  NAILS
+  SKIN
+  MASSAGE
+  MALE
+  FEMALE
+  WEDDING
+}
+
+enum ServiceStatus {
+  ACTIVE
+  INACTIVE
+  DISCONTINUED
 }
