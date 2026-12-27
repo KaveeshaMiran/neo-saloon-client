@@ -48,6 +48,7 @@ model Product {
   brand       String?
   model       String?
   media       Media[]
+  orderItems  OrderItem[]
 }
 
 enum MediaType {
